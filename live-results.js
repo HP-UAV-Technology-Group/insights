@@ -17,16 +17,16 @@ function render(){
     el(target).innerHTML=factors.map((x,i)=>{
       const position=i>0&&compare(x,factors[i-1])===0?'='+(factors.findIndex(y=>compare(x,y)===0)+1):String(i+1);
       const total=x.counts.reduce((sum,c)=>sum+c,0);
-      return `<div class="barrow"><div class="barlabel"><strong>${position}.</strong> ${esc(x.label)} <small>${x.counts[0]} first-place ${x.counts[0]===1?'vote':'votes'} · ${total} ranked</small></div></div>`;
+      return `<div class="rank-item ${position==='1'||position==='=1'?'rank-first':''}"><div class="rank-title"><strong>${position}.</strong> ${esc(x.label)}</div><small>${x.counts[0]} first-place ${x.counts[0]===1?'vote':'votes'} · ${total} ranked</small></div>`;
     }).join('');
   }
   rankWinners('challenges',challenges,'challenges');
   const currentUses=uses.map((label,i)=>{const count=a.filter(r=>values(r.uses).some(v=>Number(v)===i)).length;return {label,count}}).sort((a,b)=>b.count-a.count);
-  el('uses').innerHTML=currentUses.map(x=>`<div class="barrow"><div class="barlabel"><span>${esc(x.label)}</span> <small>${x.count} ${x.count===1?'selection':'selections'} · ${n?Math.round(x.count/n*100):0}%</small></div></div>`).join('');
+  el('uses').innerHTML=currentUses.map(x=>`<div class="barrow"><div class="barlabel"><span>${esc(x.label)}</span> <small>${x.count} ${x.count===1?'selection':'selections'} · ${n?Math.round(x.count/n*100):0}%</small></div><div class="track"><div class="fill" style="width:${n?x.count/n*100:0}%"></div></div></div>`).join('');
   rankWinners('concerns',concerns,'concerns');
   el('already').textContent=`${a.filter(r=>r.alreadyProduction===true).length} respondents already consider additive manufacturing a production technology.`;
   const notes=(fields)=>a.flatMap(r=>fields.map(([label,key])=>{const v=r[key];return typeof v==='string'&&v.trim()?`<div class="comment"><strong>${esc(label)}</strong> · ${esc(r.date)}<br>${esc(v)}</div>`:''})).filter(Boolean).join('');
-  el('challengeOther').innerHTML=notes([['Other challenge','challengeOther']]);el('useOther').innerHTML=notes([['Other use','useOther']]);el('concernOther').innerHTML=notes([['Other concern','concernOther']]);el('comments').innerHTML=notes([['What would you like to learn?','learn'],['What would make the visit valuable?','valuable']])||'<p>No written feedback in this date range.</p>';
+  el('challengeOther').innerHTML=notes([['Other challenge','challengeOther']]);el('useOther').innerHTML=notes([['Other use','useOther']]);el('concernOther').innerHTML=notes([['Other concern','concernOther']]);el('comments').innerHTML=[['What would you like to learn?','learn'],['What would make the visit valuable?','valuable']].map(([label,key])=>{const answers=a.filter(r=>typeof r[key]==='string'&&r[key].trim()).map(r=>`<div class="comment">${esc(r[key])}<small class="answer-date">${esc(r.date)}</small></div>`).join('');return `<div class="answer-group"><h3>${esc(label)}</h3>${answers||'<p>No answers yet.</p>'}</div>`}).join('');
 }
 ['from','to'].forEach(id=>el(id).addEventListener('change',render));el('csv').onclick=()=>{const cols=['id','date','challenges','challengeOther','uses','useOther','concerns','concernOther','alreadyProduction','learn','valuable'];const quote=x=>'"'+String(x??'').replace(/^([=+\-@\t\r])/,'\u0027$1').replace(/"/g,'""')+'"';const rows=active().map(r=>[r.id,r.date,challenges.map((n,i)=>`${n}: ${r.challenges?.[i]??''}`).join('; '),r.challengeOther,values(r.uses).map(i=>uses[Number(i)]||'').join('; '),r.useOther,concerns.map((n,i)=>`${n}: ${r.concerns?.[i]??''}`).join('; '),r.concernOther,r.alreadyProduction?'Yes':'No',r.learn,r.valuable].map(quote).join(','));const blob=new Blob(['\ufeff'+cols.map(quote).join(',')+'\r\n'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hp-uav-insights.csv';a.click();URL.revokeObjectURL(url)};
 
