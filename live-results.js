@@ -15,8 +15,8 @@ function render(){
     const compare=(x,y)=>{for(let i=0;i<x.counts.length;i++){if(x.counts[i]!==y.counts[i])return y.counts[i]-x.counts[i]}return 0};
     factors.sort(compare);
     el(target).innerHTML=factors.map((x,i)=>{
-      const position=i>0&&compare(x,factors[i-1])===0?'='+(factors.findIndex(y=>compare(x,y)===0)+1):String(i+1);
       const total=x.counts.reduce((sum,c)=>sum+c,0);
+      const position=total===0?'—':i>0&&compare(x,factors[i-1])===0?'='+(factors.findIndex(y=>compare(x,y)===0)+1):String(i+1);
       return `<div class="rank-item ${position==='1'||position==='=1'?'rank-first':''}"><div class="rank-title"><strong>${position}.</strong> ${esc(x.label)}</div><small>${x.counts[0]} first-place ${x.counts[0]===1?'vote':'votes'} · ${total} ranked</small></div>`;
     }).join('');
   }
