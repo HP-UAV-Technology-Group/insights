@@ -11,12 +11,13 @@ function bars(id,rows){el(id).innerHTML=rows.map(r=>`<div class="barrow"><div cl
 function render(){
   const a=active(), n=a.length; el('total').textContent=n;
   function rankWinners(target,names,key){
-    el(target).innerHTML=names.map((_,rankIndex)=>{
-      const rank=rankIndex+1;
-      const counts=names.map((label,i)=>({label,count:a.filter(r=>Number(r[key]?.[i])===rank).length}));
-      const max=Math.max(...counts.map(x=>x.count));
-      const winners=max?counts.filter(x=>x.count===max):[];
-      return `<div class="barrow"><div class="barlabel"><strong>Rank ${rank}</strong><br>${winners.length?winners.map(x=>`${esc(x.label)} <small>${x.count} ${x.count===1?'vote':'votes'}</small>`).join('<br>'):'<small>No votes</small>'}</div></div>`;
+    const factors=names.map((label,i)=>({label,counts:names.map((_,rank)=>a.filter(r=>Number(r[key]?.[i])===rank+1).length)}));
+    const compare=(x,y)=>{for(let i=0;i<x.counts.length;i++){if(x.counts[i]!==y.counts[i])return y.counts[i]-x.counts[i]}return 0};
+    factors.sort(compare);
+    el(target).innerHTML=factors.map((x,i)=>{
+      const position=i>0&&compare(x,factors[i-1])===0?'='+(factors.findIndex(y=>compare(x,y)===0)+1):String(i+1);
+      const total=x.counts.reduce((sum,c)=>sum+c,0);
+      return `<div class="barrow"><div class="barlabel"><strong>${position}.</strong> ${esc(x.label)} <small>${x.counts[0]} first-place ${x.counts[0]===1?'vote':'votes'} · ${total} ranked</small></div></div>`;
     }).join('');
   }
   rankWinners('challenges',challenges,'challenges');
