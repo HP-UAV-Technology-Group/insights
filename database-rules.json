@@ -1,0 +1,13 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "insightsResponses": {
+      "$uid": {
+        ".read": false,
+        ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['date', 'challenges', 'uses', 'alreadyProduction']) && newData.child('date').isString() && newData.child('date').val().length === 10"
+      }
+    }
+  }
+}
