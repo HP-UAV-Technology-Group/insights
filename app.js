@@ -2,7 +2,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, signInAnonymously, setPersistence, inMemoryPersistence } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getDatabase, ref, set } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
 import { firebaseConfig } from './config.js';
-const lists={challenges:['Sourcing components','Setting up and scaling production facilities','Dependence on components sourced from China','Labour costs and assembly time','Access to skilled talent'],concerns:['Part quality and repeatability','Production throughput','Cost per part','Part weight','Material properties or availability','Qualification and certification']};
+const lists={challenges:['Sourcing components','Setting up and scaling production facilities','Dependence on components sourced from China','Labour costs and assembly time','Access to skilled talent','Visuals and Smoothness'],concerns:['Part quality and repeatability','Production throughput','Cost per part','Part weight','Material properties or availability','Qualification and certification','Visuals and Smoothness']};
 const scales={use:['Validation','Prototyping','Small runs','Medium runs','High production']};
 const units=['<10','<25','<100','<500','>500'];
 const selected={use:null};const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
